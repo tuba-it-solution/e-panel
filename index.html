@@ -873,7 +873,7 @@
       <section id="tab-jadwal" class="sembunyi">
         <div class="placeholder-banner">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          Modul UI placeholder — logika &amp; koneksi API belum diaktifkan (siap dihubungkan).
+          Terhubung ke server — shift tersimpan dan dipakai rekap presensi.
         </div>
         <div class="kartu">
           <div class="kartu-head">
@@ -881,7 +881,7 @@
               <h3>Tambah Pola Shift Kerja</h3>
               <p>Contoh: Shift Pagi, Shift Siang, Shift Malam, atau WFH</p>
             </div>
-            <span class="badge b-biru">Segera Hadir</span>
+            <span class="badge b-biru">Aktif</span>
           </div>
           <div class="baris">
             <div><label>Nama Shift</label><input id="phShiftNama" placeholder="mis. Shift Pagi"></div>
@@ -896,7 +896,7 @@
           <div class="gulir">
             <table>
               <thead><tr><th>Shift</th><th>Jam Masuk</th><th>Jam Pulang</th><th>Hari</th><th>Jumlah Pegawai</th><th>Aksi</th></tr></thead>
-              <tbody><tr><td colspan="6" class="empty-state">Belum ada data shift (fitur dalam tahap pengembangan).</td></tr></tbody>
+              <tbody id="tabelShift"><tr><td colspan="6" class="empty-state">Memuat…</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -906,7 +906,7 @@
       <section id="tab-monitoring" class="sembunyi">
         <div class="placeholder-banner">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          Modul UI placeholder — siap diintegrasikan dengan Leaflet / Google Maps.
+          Terhubung ke server — titik presensi hari ini dari data asli.
         </div>
         <div class="grid">
           <div class="stat-card"><div><div class="stat-label">Dalam Radius Kantor</div><div class="angka">–</div><div class="stat-hint">Hari ini</div></div><div class="stat-icon si-success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div></div>
@@ -927,7 +927,7 @@
       <section id="tab-keamanan" class="sembunyi">
         <div class="placeholder-banner">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          Modul UI placeholder — siap dihubungkan ke sheet <code>log_terlarang</code>.
+          Terhubung ke server — log deteksi fake GPS & aplikasi terlarang.
         </div>
         <div class="kartu">
           <div class="kartu-head">
@@ -940,7 +940,7 @@
           <div class="gulir">
             <table>
               <thead><tr><th>Waktu</th><th>NIP / Nama</th><th>Jenis Pelanggaran</th><th>Detail Perangkat</th><th>Status</th></tr></thead>
-              <tbody><tr><td colspan="5" class="empty-state">Belum ada log keamanan (fitur dalam tahap pengembangan).</td></tr></tbody>
+              <tbody id="tabelKeamanan"><tr><td colspan="5" class="empty-state">Memuat…</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -950,7 +950,7 @@
       <section id="tab-pengumuman" class="sembunyi">
         <div class="placeholder-banner">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          Modul UI placeholder — siap dihubungkan ke layanan notifikasi / broadcast pegawai.
+          Terhubung ke server — pengumuman terkirim sebagai notifikasi + email pegawai.
         </div>
         <div class="grid-2">
           <div class="kartu">
@@ -965,7 +965,7 @@
           </div>
           <div class="kartu">
             <div class="kartu-head"><div><h3>Riwayat Pengumuman</h3><p>Daftar pengumuman yang pernah dikirim</p></div></div>
-            <div class="empty-state">Belum ada riwayat pengumuman (fitur dalam tahap pengembangan).</div>
+            <div id="riwayatPengumuman" class="empty-state">Memuat…</div>
           </div>
         </div>
       </section>
@@ -1058,7 +1058,7 @@ function tab(btn){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-async function muatSemua(){ muatRingkasan(); muatPegawai(); muatPresensi(); muatSurat(); muatLokasi(); muatPengaturan(); muatStatistik(); }
+async function muatSemua(){ muatRingkasan(); muatPegawai(); muatPresensi(); muatSurat(); muatLokasi(); muatPengaturan(); muatStatistik(); muatShift(); muatMonitoringPlaceholder(); muatKeamananPlaceholder(); muatPengumuman(); }
 async function muatRingkasan(){
   let d=await api('ringkasan'); if(Array.isArray(d)) d=d[0]||{};
   $('stPegawai').textContent=d.total_pegawai; $('stPresensi').textContent=d.presensi_hari_ini; $('stSurat').textContent=d.surat_menunggu;
@@ -1260,10 +1260,41 @@ async function muatStatistik(){
 }
 
 // ========== STUB FITUR TAMBAHAN (KOSONGKAN KODE SESUAI PERMINTAAN) ==========
-function simpanShiftPlaceholder() {}
-function muatMonitoringPlaceholder() {}
-function muatKeamananPlaceholder() {}
-function kirimPengumumanPlaceholder() {}
+
+async function simpanShiftPlaceholder(){
+  if(!phShiftNama.value){alert('Isi nama shift dulu');return;}
+  await api('shift_simpan',{nama:phShiftNama.value,jam_masuk:phShiftMasuk.value,jam_pulang:phShiftPulang.value,hari:phShiftHari.value});
+  phShiftNama.value=''; muatShift();
+}
+async function muatShift(){
+  const d=await api('shift');
+  tabelShift.innerHTML=(d||[]).map(r=>`<tr><td>${r.nama}</td><td>${r.jam_masuk}</td><td>${r.jam_pulang}</td><td>${r.hari}</td><td>${r.jumlah_pegawai||0}</td><td><button class="btn abu kecil" onclick="hapusShift('${r.id}')">Hapus</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty-state">Belum ada shift. Tambahkan di atas.</td></tr>';
+}
+async function hapusShift(id){await api('shift_hapus',{id});muatShift();}
+async function muatMonitoringPlaceholder(){
+  const d=(await api('monitoring'))[0]; if(!d)return;
+  const angka=document.querySelectorAll('#tab-monitoring .angka');
+  angka[0].textContent=d.dalam_radius; angka[1].textContent=d.luar_radius; angka[2].textContent=d.belum_presensi.length;
+  const peta=document.querySelector('#tab-monitoring .map-skeleton');
+  peta.innerHTML='<b style="color:var(--text)">Titik presensi '+d.tanggal+'</b>'+
+    (d.titik.map(t=>`<div style="margin-top:6px;font-size:13px">📍 ${t.nama} — ${t.jenis} ${t.jam} — ${t.jarak} m dari kantor ${t.dalam_radius?'✅':'⚠️ luar radius'} <a target="_blank" href="https://www.google.com/maps?q=${t.koordinat}">Lihat peta</a></div>`).join('')||'<div style="margin-top:6px">Belum ada presensi hari ini.</div>')+
+    (d.belum_presensi.length?'<div style="margin-top:10px;font-size:13px">Belum presensi: '+d.belum_presensi.map(u=>u.nama).join(', ')+'</div>':'');
+}
+async function muatKeamananPlaceholder(){
+  const d=await api('keamanan');
+  tabelKeamanan.innerHTML=(d||[]).map(r=>`<tr><td>${r.waktu}</td><td>${r.nip||''} ${r.nama||''}</td><td>${r.nama_aplikasi||r.package||''}</td><td>${r.permission||''}</td><td><span class="badge b-merah">Terdeteksi</span></td></tr>`).join('')||'<tr><td colspan="5" class="empty-state">Tidak ada log keamanan. Bersih ✅</td></tr>';
+}
+async function kirimPengumumanPlaceholder(){
+  if(!phUmumJudul.value||!phUmumIsi.value){alert('Isi judul dan isi pengumuman dulu');return;}
+  const d=await api('pengumuman_kirim',{judul:phUmumJudul.value,isi:phUmumIsi.value,target:phUmumTarget.value});
+  phUmumJudul.value='';phUmumIsi.value=''; tampilPengumuman(d); alert('Pengumuman terkirim');
+}
+function tampilPengumuman(d){
+  riwayatPengumuman.className='';
+  riwayatPengumuman.innerHTML=(d||[]).map(r=>`<div style="margin-bottom:12px"><b>${r.judul}</b><div style="font-size:12px;opacity:.7">${r.waktu} — ${r.target}</div><div>${r.isi}</div></div>`).join('')||'<div class="empty-state">Belum ada pengumuman.</div>';
+}
+async function muatPengumuman(){ tampilPengumuman(await api('pengumuman')); }
+
 </script>
 </body>
 </html>
