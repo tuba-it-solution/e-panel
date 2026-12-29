@@ -1113,7 +1113,7 @@ async function simpanPegawai(){
 }
 async function hapusPegawai(nip){ if(!confirm('Hapus pegawai '+nip+'?'))return; await api('pegawai_hapus',{nip}); muatPegawai(); muatRingkasan(); }
 async function resetPerangkat(nip){ await api('reset_perangkat',{nip}); pesan('pesan','Ikatan perangkat '+nip+' direset',true); muatPegawai(); }
-function urlFoto(u){ if(!u)return ''; if(/^https?:/.test(u))return u; return 'https://firebasestorage.googleapis.com/v0/b/absensi-2022.appspot.com/o/'+encodeURIComponent(u.replace(/^\//,''))+'?alt=media'; }
+function urlFoto(u){ if(!u)return ''; if(/^https?:/.test(u))return u; return 'https://bkpsdmbenteng.storage.googleapis.com/'+u.replace(/^\//,''); }
 async function hapusFoto(id){
   if(!confirm('Hapus foto presensi ini?'))return;
   const d=await api('foto_hapus',{id});
