@@ -1029,8 +1029,8 @@ let URL_SERVER='', PASS='';
 const $=id=>document.getElementById(id);
 function pesan(el,teks,ok){const p=$(el);p.textContent=teks;p.className='pesan '+(ok?'ok':'err');p.style.display='block';setTimeout(()=>p.style.display='none',5000);}
 async function api(aksi,data={}){
-  const qs=new URLSearchParams({route:'admin',aksi,admin_password:PASS,...data});
-  const r=await fetch(URL_SERVER+'?'+qs.toString());
+  const body=new URLSearchParams({route:'admin',aksi,admin_password:PASS,...data});
+  const r=await fetch(URL_SERVER,{method:'POST',body});
   const j=await r.json();
   if(!j.status) throw new Error(j.message||'Gagal');
   return j.data;
