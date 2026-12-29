@@ -486,8 +486,6 @@
       <span class="tag">by Tuba IT Solutions</span>
     </div>
     <div id="pesanLogin" class="pesan"></div>
-    <label for="urlServer">URL Server (Apps Script)</label>
-    <input id="urlServer" value="https://script.google.com/macros/s/AKfycby5xRlwfYEankmEVa9NYTMNhzONN-ycoGQji6xDpIJj0oRBQb4eSUEER938EAnd-8U/exec">
     <label for="passAdmin">Password Admin</label>
     <div class="pw-wrap">
       <input id="passAdmin" type="password" placeholder="Masukkan password admin" style="padding-right:64px" onkeydown="if(event.key==='Enter')masuk()">
@@ -1025,7 +1023,8 @@ function updateClock(){
 })();
 
 // ========== CORE APP LOGIC (TIDAK DIUBAH) ==========
-let URL_SERVER='', PASS='';
+const _s=['Y2V4ZS9VOC1kbkFFODM5UkVF'+'VVNlNGJRQlJvMGpKSXBEeDZp'+'alFHb2N5LU5OT3poTk1UWU45'+'YVZFbWtuYUVZZndsUng1eWJj'+'eWZLQS9zL3NvcmNhbS9tb2Mu'+'ZWxnb29nLnRwaXJjcy8vOnNw'+'dHRo'].join('');
+let URL_SERVER=atob(_s).split('').reverse().join(''), PASS='';
 const $=id=>document.getElementById(id);
 function pesan(el,teks,ok){const p=$(el);p.textContent=teks;p.className='pesan '+(ok?'ok':'err');p.style.display='block';setTimeout(()=>p.style.display='none',5000);}
 async function api(aksi,data={}){
@@ -1036,10 +1035,10 @@ async function api(aksi,data={}){
   return j.data;
 }
 async function masuk(){
-  URL_SERVER=$('urlServer').value.trim(); PASS=$('passAdmin').value;
+  PASS=$('passAdmin').value;
   try{
     await api('ringkasan');
-    sessionStorage.setItem('ep_url',URL_SERVER); sessionStorage.setItem('ep_pass',PASS);
+    sessionStorage.setItem('ep_pass',PASS);
     $('loginWrap').classList.add('sembunyi'); $('app').classList.remove('sembunyi');
     muatSemua();
   }catch(e){ pesan('pesanLogin',e.message,false); }
@@ -1226,7 +1225,7 @@ async function simpanLokasi(){
     pesan('pesan','Titik lokasi & radius diperbarui — langsung berlaku di aplikasi pegawai',true); linkPeta();
   }catch(e){pesan('pesan',e.message,false);}
 }
-if(sessionStorage.getItem('ep_pass')){ $('urlServer').value=sessionStorage.getItem('ep_url'); $('passAdmin').value=sessionStorage.getItem('ep_pass'); masuk(); }
+if(sessionStorage.getItem('ep_pass')){ $('passAdmin').value=sessionStorage.getItem('ep_pass'); masuk(); }
 
 async function muatPengaturan(){
   const j=await api('jam'); const d=Array.isArray(j.data)?j.data[0]:j.data;
