@@ -706,7 +706,7 @@
             <div><label for="pgPass">Password (kosongkan jika tidak diubah)</label><input id="pgPass" placeholder="••••••••"></div>
           </div>
           <div class="baris">
-            <div><label for="pgNunker">Unit Kerja</label><input id="pgNunker" placeholder="Nama OPD / Dinas"></div>
+            <div><label for="pgNunker">Unit Kerja</label><input id="pgNunker" list="daftarOpd" placeholder="Nama OPD / Dinas"></div>
             <div><label for="pgJabatan">Jabatan</label><input id="pgJabatan" placeholder="Jabatan pegawai"></div>
             <div><label for="pgEmail">Email</label><input id="pgEmail" placeholder="email@domain.go.id"></div>
             <div><label for="pgHp">No. HP</label><input id="pgHp" placeholder="0812..."></div>
@@ -803,7 +803,8 @@
           <div class="baris">
             <div><label>Nama Lokasi</label><input id="ltNama" placeholder="mis. Kantor UPT / Rumah Dinas"></div>
             <div><label>Untuk</label><select id="ltTipe"><option value="opd">Per OPD</option><option value="individu">Individu (NIP)</option></select></div>
-            <div><label>Target (nama OPD persis / NIP)</label><input id="ltTarget" placeholder="mis. Badan Perencanaan Pembangunan Daerah"></div>
+            <div><label>Pilih OPD</label><select id="ltOpd" onchange="filterPegawaiLokasi()"><option value="">— pilih OPD dulu —</option></select></div>
+            <div><label>Pegawai (untuk individu)</label><select id="ltPegawai" disabled><option value="">— pilih OPD dulu —</option></select></div>
           </div>
           <div class="baris">
             <div><label>Latitude</label><input id="ltLat" type="number" step="any"></div>
@@ -1091,8 +1092,10 @@ async function muatRingkasan(){
   $('tblTerbaru').innerHTML='<thead><tr><th>Tanggal</th><th>Jam</th><th>Nama</th><th>Jenis</th><th>Koordinat</th></tr></thead><tbody>'+
     (p.length ? p.slice(0,10).map(r=>`<tr><td>${esc(r.tanggal)}</td><td><b>${esc(r.jam)}</b></td><td>${esc(r.nama)}</td><td><span class="badge ${r.jenis==='Masuk'?'b-hijau':'b-kuning'}">${esc(r.jenis)}</span></td><td>${esc(r.koordinat)}</td></tr>`).join('') : '<tr><td colspan="5" class="empty-state">Belum ada data presensi</td></tr>')+'</tbody>';
 }
+let DATA_PEGAWAI=[];
 async function muatPegawai(){
   const d=await api('pegawai');
+  DATA_PEGAWAI=d||[]; isiDropdownOpd();
   $('tblPegawai').innerHTML='<thead><tr><th>NIP</th><th>Nama</th><th>Unit Kerja</th><th>Jabatan</th><th>HP</th><th>Perangkat</th><th>Aksi</th></tr></thead><tbody>'+
     (d.length ? d.map(r=>`<tr><td>${esc(r.nip)}</td><td><b>${esc(r.nama)}</b></td><td>${esc(r.nunker)}</td><td>${esc(r.jabatan)}</td><td>${esc(r.hp)}</td>
     <td><span class="badge ${r.android_id?'b-biru':'b-abu'}">${r.android_id?'Terikat':'Belum terikat'}</span></td>
@@ -1291,9 +1294,21 @@ async function muatLokasiTambahan(){
   const d=await api('lokasi_tambahan');
   tabelLokasiTambahan.innerHTML=(d||[]).map(r=>`<tr><td>${r.nama}</td><td>${r.tipe==='opd'?'OPD':'Individu'}</td><td>${r.target}</td><td>${r.latitude}, ${r.longitude}</td><td>${r.radius} m</td><td><button class="btn abu kecil" onclick="hapusLokasiTambahan('${r.id}')">Hapus</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty-state">Belum ada lokasi tambahan.</td></tr>';
 }
+function isiDropdownOpd(){
+  const opd=[...new Set(DATA_PEGAWAI.map(r=>r.nunker).filter(Boolean))].sort();
+  document.getElementById('daftarOpd')?.remove(); const dl=document.createElement('datalist'); dl.id='daftarOpd'; dl.innerHTML=opd.map(o=>`<option value="${esc(o)}">`).join(''); document.body.appendChild(dl);
+  ltOpd.innerHTML='<option value="">— pilih OPD dulu —</option>'+opd.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('');
+}
+function filterPegawaiLokasi(){
+  const opd=ltOpd.value;
+  const list=DATA_PEGAWAI.filter(r=>r.nunker===opd);
+  ltPegawai.disabled=!opd;
+  ltPegawai.innerHTML=opd?('<option value="">— pilih pegawai —</option>'+list.map(r=>`<option value="${esc(r.nip)}">${esc(r.nama)} (${esc(r.nip)})</option>`).join('')):'<option value="">— pilih OPD dulu —</option>';
+}
 async function simpanLokasiTambahan(){
-  if(!ltNama.value||!ltTarget.value||!ltLat.value||!ltLong.value){alert('Lengkapi nama, target, latitude, longitude');return;}
-  await api('lokasi_tambahan_simpan',{nama:ltNama.value,tipe:ltTipe.value,target:ltTarget.value,latitude:ltLat.value,longitude:ltLong.value,radius:ltRadius.value||200});
+  const target=ltTipe.value==='opd'?ltOpd.value:ltPegawai.value;
+  if(!ltNama.value||!target||!ltLat.value||!ltLong.value){alert('Lengkapi nama lokasi, OPD/pegawai, latitude, longitude');return;}
+  await api('lokasi_tambahan_simpan',{nama:ltNama.value,tipe:ltTipe.value,target:target,latitude:ltLat.value,longitude:ltLong.value,radius:ltRadius.value||200});
   ltNama.value=''; muatLokasiTambahan(); alert('Lokasi tambahan tersimpan');
 }
 async function hapusLokasiTambahan(id){await api('lokasi_tambahan_hapus',{id});muatLokasiTambahan();}
