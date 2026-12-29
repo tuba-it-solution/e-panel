@@ -488,7 +488,9 @@
     <div id="pesanLogin" class="pesan"></div>
     <label for="passAdmin">Password Admin</label>
     <div class="pw-wrap">
-      <input id="passAdmin" type="password" placeholder="Masukkan password admin" style="padding-right:64px" onkeydown="if(event.key==='Enter')masuk()">
+      <input id="passAdmin" type="password" placeholder="Masukkan password admin" style="padding-right:64px">
+    <label for="otpAdmin" style="margin-top:12px">Kode MFA (6 digit authenticator)</label>
+    <input id="otpAdmin" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" onkeydown="if(event.key==='Enter')masuk()">
       <button type="button" class="pw-toggle" onclick="togglePass(this)">Lihat</button>
     </div>
     <button class="btn" style="width:100%;padding:12px;margin-top:4px" onclick="masuk()">Masuk Dashboard</button>
@@ -1024,11 +1026,12 @@ function updateClock(){
 
 // ========== CORE APP LOGIC (TIDAK DIUBAH) ==========
 const _s=['Y2V4ZS9VOC1kbkFFODM5UkVF'+'VVNlNGJRQlJvMGpKSXBEeDZp'+'alFHb2N5LU5OT3poTk1UWU45'+'YVZFbWtuYUVZZndsUng1eWJj'+'eWZLQS9zL3NvcmNhbS9tb2Mu'+'ZWxnb29nLnRwaXJjcy8vOnNw'+'dHRo'].join('');
+let TOKEN=sessionStorage.getItem('ep_token')||'';
 let URL_SERVER=atob(_s).split('').reverse().join(''), PASS='';
 const $=id=>document.getElementById(id);
 function pesan(el,teks,ok){const p=$(el);p.textContent=teks;p.className='pesan '+(ok?'ok':'err');p.style.display='block';setTimeout(()=>p.style.display='none',5000);}
 async function api(aksi,data={}){
-  const body=new URLSearchParams({route:'admin',aksi,admin_password:PASS,...data});
+  const body=new URLSearchParams({route:'admin',aksi,admin_token:TOKEN,admin_password:PASS,...data});
   const r=await fetch(URL_SERVER,{method:'POST',body});
   const j=await r.json();
   if(!j.status) throw new Error(j.message||'Gagal');
@@ -1037,8 +1040,10 @@ async function api(aksi,data={}){
 async function masuk(){
   PASS=$('passAdmin').value;
   try{
+    const login=await api('login_admin',{otp:$('otpAdmin').value.trim()});
+    TOKEN=(login[0]||{}).token||'';
+    sessionStorage.setItem('ep_token',TOKEN);
     await api('ringkasan');
-    sessionStorage.setItem('ep_pass',PASS);
     $('loginWrap').classList.add('sembunyi'); $('app').classList.remove('sembunyi');
     muatSemua();
   }catch(e){ pesan('pesanLogin',e.message,false); }
@@ -1225,7 +1230,7 @@ async function simpanLokasi(){
     pesan('pesan','Titik lokasi & radius diperbarui — langsung berlaku di aplikasi pegawai',true); linkPeta();
   }catch(e){pesan('pesan',e.message,false);}
 }
-if(sessionStorage.getItem('ep_pass')){ $('passAdmin').value=sessionStorage.getItem('ep_pass'); masuk(); }
+if(sessionStorage.getItem('ep_token')){ TOKEN=sessionStorage.getItem('ep_token'); $('loginWrap').classList.add('sembunyi'); $('app').classList.remove('sembunyi'); muatSemua(); }
 
 async function muatPengaturan(){
   const j=await api('jam'); const d=Array.isArray(j.data)?j.data[0]:j.data;
