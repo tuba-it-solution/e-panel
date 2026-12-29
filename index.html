@@ -1113,6 +1113,7 @@ async function simpanPegawai(){
 }
 async function hapusPegawai(nip){ if(!confirm('Hapus pegawai '+nip+'?'))return; await api('pegawai_hapus',{nip}); muatPegawai(); muatRingkasan(); }
 async function resetPerangkat(nip){ await api('reset_perangkat',{nip}); pesan('pesan','Ikatan perangkat '+nip+' direset',true); muatPegawai(); }
+function urlFoto(u){ if(!u)return ''; if(/^https?:/.test(u))return u; return 'https://firebasestorage.googleapis.com/v0/b/absensi-2022.appspot.com/o/'+encodeURIComponent(u.replace(/^\//,''))+'?alt=media'; }
 async function hapusFoto(id){
   if(!confirm('Hapus foto presensi ini?'))return;
   const d=await api('foto_hapus',{id});
@@ -1121,7 +1122,7 @@ async function hapusFoto(id){
 async function muatPresensi(){
   const d=await api('presensi',{tanggal:$('tglPresensi').value});
   $('tblPresensi').innerHTML='<thead><tr><th>Tanggal</th><th>Jam</th><th>NIP</th><th>Nama</th><th>Jenis</th><th>Koordinat</th><th>Jaringan</th><th>Foto</th></tr></thead><tbody>'+
-    (d.length?d.map(r=>`<tr><td>${esc(r.tanggal)}</td><td><b>${esc(r.jam)}</b></td><td>${esc(r.nip)}</td><td>${esc(r.nama)}</td><td><span class="badge ${r.jenis==='Masuk'?'b-hijau':'b-kuning'}">${esc(r.jenis)}</span></td><td>${esc(r.koordinat)}</td><td>${esc(r.koneksi)}</td><td>${r.url?`<a target="_blank" href="${esc(r.url)}">Lihat</a> <button class="btn merah kecil" onclick="hapusFoto('${esc(r.id)}')">Hapus Foto</button>`:'—'}</td></tr>`).join(''):'<tr><td colspan="7" class="empty-state">Tidak ada data</td></tr>')+'</tbody>';
+    (d.length?d.map(r=>`<tr><td>${esc(r.tanggal)}</td><td><b>${esc(r.jam)}</b></td><td>${esc(r.nip)}</td><td>${esc(r.nama)}</td><td><span class="badge ${r.jenis==='Masuk'?'b-hijau':'b-kuning'}">${esc(r.jenis)}</span></td><td>${esc(r.koordinat)}</td><td>${esc(r.koneksi)}</td><td>${r.url?`<a target="_blank" href="${esc(urlFoto(r.url))}">Lihat</a> <button class="btn merah kecil" onclick="hapusFoto('${esc(r.id)}')">Hapus Foto</button>`:'—'}</td></tr>`).join(''):'<tr><td colspan="7" class="empty-state">Tidak ada data</td></tr>')+'</tbody>';
 }
 const STATUS={'D':['Draft','b-abu'],'K':['Menunggu','b-kuning'],'Y':['Disetujui','b-hijau'],'N':['Ditolak','b-merah'],'0':['Draft','b-abu'],'1':['Menunggu','b-kuning'],'2':['Disetujui','b-hijau'],'3':['Ditolak','b-merah']};
 async function muatSurat(){
