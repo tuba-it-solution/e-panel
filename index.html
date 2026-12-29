@@ -798,6 +798,27 @@
           </div>
           <p id="linkPeta" style="margin:14px 0 0;font-size:13.5px"></p>
         </div>
+        <div class="kartu">
+          <div class="kartu-head"><div><h3>Lokasi Presensi Tambahan (per OPD / Individu)</h3><p>Pegawai boleh presensi di titik kantor utama ATAU titik OPD-nya ATAU titik individunya.</p></div></div>
+          <div class="baris">
+            <div><label>Nama Lokasi</label><input id="ltNama" placeholder="mis. Kantor UPT / Rumah Dinas"></div>
+            <div><label>Untuk</label><select id="ltTipe"><option value="opd">Per OPD</option><option value="individu">Individu (NIP)</option></select></div>
+            <div><label>Target (nama OPD persis / NIP)</label><input id="ltTarget" placeholder="mis. Badan Perencanaan Pembangunan Daerah"></div>
+          </div>
+          <div class="baris">
+            <div><label>Latitude</label><input id="ltLat" type="number" step="any"></div>
+            <div><label>Longitude</label><input id="ltLong" type="number" step="any"></div>
+            <div><label>Radius (meter)</label><input id="ltRadius" type="number" value="200"></div>
+          </div>
+          <div class="baris-aksi">
+            <button class="btn" onclick="simpanLokasiTambahan()">Tambah Lokasi</button>
+            <button class="btn abu" onclick="pakaiPinKeTambahan()">Pakai Titik Pin Peta di Atas</button>
+          </div>
+          <div class="gulir" style="margin-top:14px"><table>
+            <thead><tr><th>Nama</th><th>Untuk</th><th>Target</th><th>Koordinat</th><th>Radius</th><th>Aksi</th></tr></thead>
+            <tbody id="tabelLokasiTambahan"><tr><td colspan="6" class="empty-state">Memuat…</td></tr></tbody>
+          </table></div>
+        </div>
       </section>
 
       <!-- TAB: PENGATURAN & REKAP -->
@@ -1062,7 +1083,7 @@ function tab(btn){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-async function muatSemua(){ muatRingkasan(); muatPegawai(); muatPresensi(); muatSurat(); muatLokasi(); muatPengaturan(); muatStatistik(); muatShift(); muatMonitoringPlaceholder(); muatKeamananPlaceholder(); muatPengumuman(); }
+async function muatSemua(){ muatRingkasan(); muatPegawai(); muatPresensi(); muatSurat(); muatLokasi(); muatPengaturan(); muatStatistik(); muatShift(); muatMonitoringPlaceholder(); muatKeamananPlaceholder(); muatPengumuman(); muatLokasiTambahan(); }
 async function muatRingkasan(){
   let d=await api('ringkasan'); if(Array.isArray(d)) d=d[0]||{};
   $('stPegawai').textContent=d.total_pegawai; $('stPresensi').textContent=d.presensi_hari_ini; $('stSurat').textContent=d.surat_menunggu;
@@ -1264,6 +1285,19 @@ async function muatStatistik(){
 }
 
 // ========== STUB FITUR TAMBAHAN (KOSONGKAN KODE SESUAI PERMINTAAN) ==========
+
+
+async function muatLokasiTambahan(){
+  const d=await api('lokasi_tambahan');
+  tabelLokasiTambahan.innerHTML=(d||[]).map(r=>`<tr><td>${r.nama}</td><td>${r.tipe==='opd'?'OPD':'Individu'}</td><td>${r.target}</td><td>${r.latitude}, ${r.longitude}</td><td>${r.radius} m</td><td><button class="btn abu kecil" onclick="hapusLokasiTambahan('${r.id}')">Hapus</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty-state">Belum ada lokasi tambahan.</td></tr>';
+}
+async function simpanLokasiTambahan(){
+  if(!ltNama.value||!ltTarget.value||!ltLat.value||!ltLong.value){alert('Lengkapi nama, target, latitude, longitude');return;}
+  await api('lokasi_tambahan_simpan',{nama:ltNama.value,tipe:ltTipe.value,target:ltTarget.value,latitude:ltLat.value,longitude:ltLong.value,radius:ltRadius.value||200});
+  ltNama.value=''; muatLokasiTambahan(); alert('Lokasi tambahan tersimpan');
+}
+async function hapusLokasiTambahan(id){await api('lokasi_tambahan_hapus',{id});muatLokasiTambahan();}
+function pakaiPinKeTambahan(){ ltLat.value=lokLat.value; ltLong.value=lokLong.value; }
 
 async function simpanShiftPlaceholder(){
   if(!phShiftNama.value){alert('Isi nama shift dulu');return;}
