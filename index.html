@@ -828,6 +828,23 @@
           <div class="kartu">
             <div class="kartu-head">
               <div>
+                <h3>🔐 Ubah Password Admin</h3>
+                <p>Password baru minimal 12 karakter. MFA tetap berlaku.</p>
+              </div>
+            </div>
+            <label for="pwLama">Password lama</label>
+            <input id="pwLama" type="password" autocomplete="current-password">
+            <label for="pwBaru">Password baru</label>
+            <input id="pwBaru" type="password" autocomplete="new-password">
+            <label for="pwBaru2">Ulangi password baru</label>
+            <input id="pwBaru2" type="password" autocomplete="new-password">
+            <button class="btn utama" onclick="gantiPasswordAdmin()">Ganti Password</button>
+          </div>
+
+
+          <div class="kartu">
+            <div class="kartu-head">
+              <div>
                 <h3>Jam Kerja</h3>
                 <p>Atur jadwal masuk, pulang, dan toleransi terlambat</p>
               </div>
@@ -1268,6 +1285,17 @@ async function muatPengaturan(){
   const l=await api('libur');
   daftarLibur.innerHTML=(l.data||[]).map(r=>`<div class="libur-item"><span><b>${esc(r.tanggal)}</b> — ${esc(r.keterangan)}</span><button class="btn merah kecil" onclick="hapusLibur('${esc(r.tanggal)}')">Hapus</button></div>`).join('')||'<p style="color:var(--text-muted);font-size:13px">Belum ada hari libur.</p>';
   rekapBulan.value=new Date().toISOString().slice(0,7);
+}
+async function gantiPasswordAdmin(){
+  const lama=$('pwLama').value, baru=$('pwBaru').value, baru2=$('pwBaru2').value;
+  if(baru.length<12){alert('Password baru minimal 12 karakter');return;}
+  if(baru!==baru2){alert('Pengulangan password baru tidak sama');return;}
+  if(!confirm('Ganti password admin sekarang?'))return;
+  try{
+    await api('ganti_password_admin',{password_lama:lama,password_baru:baru});
+    alert('Password admin berhasil diganti. Login berikutnya pakai password baru + MFA.');
+    $('pwLama').value='';$('pwBaru').value='';$('pwBaru2').value='';
+  }catch(e){ alert(e.message); }
 }
 async function simpanJam(){await api('jam_simpan',{jam_masuk:jamMasuk.value.length===5?jamMasuk.value+':00':jamMasuk.value,jam_pulang:jamPulang.value.length===5?jamPulang.value+':00':jamPulang.value,toleransi:toleransi.value});pesan('pesan','Jam kerja tersimpan',true);}
 async function tambahLibur(){await api('libur_simpan',{tanggal:liburTanggal.value,keterangan:liburKet.value});muatPengaturan();}
