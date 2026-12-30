@@ -1396,14 +1396,36 @@ async function muatKeamananPlaceholder(){
   const d=await api('keamanan');
   tabelKeamanan.innerHTML=(d||[]).map(r=>`<tr><td>${r.waktu}</td><td>${r.nip||''} ${r.nama||''}</td><td>${r.nama_aplikasi||r.package||''}</td><td>${r.permission||''}</td><td><span class="badge b-merah">Terdeteksi</span></td></tr>`).join('')||'<tr><td colspan="5" class="empty-state">Tidak ada log keamanan. Bersih ✅</td></tr>';
 }
+let DATA_PENGUMUMAN=[], EDIT_PENGUMUMAN_ID=null;
 async function kirimPengumumanPlaceholder(){
   if(!phUmumJudul.value||!phUmumIsi.value){alert('Isi judul dan isi pengumuman dulu');return;}
-  const d=await api('pengumuman_kirim',{judul:phUmumJudul.value,isi:phUmumIsi.value,target:phUmumTarget.value});
-  phUmumJudul.value='';phUmumIsi.value=''; tampilPengumuman(d); alert('Pengumuman terkirim');
+  try{
+    if(EDIT_PENGUMUMAN_ID){
+      const d=await api('pengumuman_edit',{id:EDIT_PENGUMUMAN_ID,judul:phUmumJudul.value,isi:phUmumIsi.value,target:phUmumTarget.value});
+      EDIT_PENGUMUMAN_ID=null; document.querySelector('[onclick="kirimPengumumanPlaceholder()"]').textContent='Kirim Pengumuman';
+      phUmumJudul.value='';phUmumIsi.value=''; tampilPengumuman(d); alert('Pengumuman diperbarui');
+    }else{
+      const d=await api('pengumuman_kirim',{judul:phUmumJudul.value,isi:phUmumIsi.value,target:phUmumTarget.value});
+      phUmumJudul.value='';phUmumIsi.value=''; tampilPengumuman(d); alert('Pengumuman terkirim');
+    }
+  }catch(e){ alert(e.message); }
+}
+function editPengumuman(id){
+  const r=DATA_PENGUMUMAN.find(x=>String(x.id)===String(id)); if(!r)return;
+  EDIT_PENGUMUMAN_ID=r.id; phUmumJudul.value=r.judul||''; phUmumIsi.value=r.isi||'';
+  if([...phUmumTarget.options].some(o=>o.value===r.target)) phUmumTarget.value=r.target;
+  document.querySelector('[onclick="kirimPengumumanPlaceholder()"]').textContent='Simpan Perubahan';
+  phUmumJudul.scrollIntoView({behavior:'smooth'}); phUmumJudul.focus();
+}
+async function hapusPengumuman(id){
+  if(!confirm('Hapus pengumuman ini?'))return;
+  try{ tampilPengumuman(await api('pengumuman_hapus',{id})); alert('Pengumuman dihapus'); }
+  catch(e){ alert(e.message); }
 }
 function tampilPengumuman(d){
+  DATA_PENGUMUMAN=d||[];
   riwayatPengumuman.className='';
-  riwayatPengumuman.innerHTML=(d||[]).map(r=>`<div style="margin-bottom:12px"><b>${r.judul}</b><div style="font-size:12px;opacity:.7">${r.waktu} — ${r.target}</div><div>${r.isi}</div></div>`).join('')||'<div class="empty-state">Belum ada pengumuman.</div>';
+  riwayatPengumuman.innerHTML=DATA_PENGUMUMAN.map(r=>`<div style="margin-bottom:12px"><b>${r.judul}</b><div style="font-size:12px;opacity:.7">${r.waktu} — ${r.target}</div><div>${r.isi}</div><div style="margin-top:6px;display:flex;gap:8px"><button class="btn" onclick="editPengumuman('${r.id}')">✏️ Edit</button><button class="btn" onclick="hapusPengumuman('${r.id}')">🗑️ Hapus</button></div></div>`).join('')||'<div class="empty-state">Belum ada pengumuman.</div>';
 }
 async function muatPengumuman(){ tampilPengumuman(await api('pengumuman')); }
 
