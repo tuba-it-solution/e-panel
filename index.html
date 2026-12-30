@@ -951,6 +951,8 @@
             <label for="appCatatan">Catatan update</label>
             <input id="appCatatan" placeholder="mis. Perbaikan tampilan dan notifikasi">
             <button class="btn utama" onclick="simpanVersiApp()">Simpan</button>
+            <label style="margin-top:14px"><input id="wajibToken" type="checkbox" style="width:auto"> Wajib token (aktifkan setelah semua pegawai update APK terbaru)</label>
+            <button class="btn" onclick="simpanWajibToken()">Terapkan Wajib Token</button>
           </div>
 
 <div class="kartu">
@@ -1533,6 +1535,10 @@ async function muatVersiApp(){
   try{ const d=await api('versi_pengaturan'); if(!d)return;
     $('appVersionCode').value=d.version_code||''; $('appVersionName').value=d.version_name||'';
     $('appUrl').value=d.url||''; $('appCatatan').value=d.catatan||''; }catch(e){}
+}
+async function simpanWajibToken(){
+  try{ await api('wajib_token_simpan',{aktif:$('wajibToken').checked?'1':'0'}); alert('Pengaturan wajib token tersimpan'); }
+  catch(e){ alert(e.message); }
 }
 async function simpanVersiApp(){
   try{ await api('versi_simpan',{version_code:$('appVersionCode').value,version_name:$('appVersionName').value,url:$('appUrl').value,catatan:$('appCatatan').value});
