@@ -817,6 +817,7 @@
             <div><label for="pgJabatan">Jabatan</label><input id="pgJabatan" placeholder="Jabatan pegawai"></div>
             <div><label for="pgEmail">Email</label><input id="pgEmail" placeholder="email@domain.go.id"></div>
             <div><label for="pgHp">No. HP</label><input id="pgHp" placeholder="0812..."></div>
+            <div><label for="pgKelamin">Jenis Kelamin</label><select id="pgKelamin"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>
           </div>
           <div class="baris-aksi">
             <button class="btn" onclick="simpanPegawai()">Simpan Pegawai</button>
@@ -1349,9 +1350,9 @@ function renderPegawai(){
       <button class="btn merah kecil" onclick="hapusPegawai('${esc(r.nip)}')">Hapus</button>
     </td></tr>`).join('') : '<tr><td colspan="7" class="empty-state">'+(q?'Tidak ada pegawai cocok dengan pencarian':'Belum ada data pegawai')+'</td></tr>')+'</tbody>';
 }
-function isiPegawai(r){$('pgNip').value=r.nip;$('pgNama').value=r.nama;$('pgNunker').value=r.nunker;$('pgJabatan').value=r.jabatan;$('pgEmail').value=r.email;$('pgHp').value=r.hp;$('pgPass').value='';window.scrollTo({top:0,behavior:'smooth'});}
+function isiPegawai(r){$('pgNip').value=r.nip;$('pgNama').value=r.nama;$('pgNunker').value=r.nunker;$('pgJabatan').value=r.jabatan;$('pgEmail').value=r.email;$('pgHp').value=r.hp;$('pgKelamin').value=r.nkelamin||'Laki-laki';$('pgPass').value='';window.scrollTo({top:0,behavior:'smooth'});}
 async function simpanPegawai(){
-  try{ await api('pegawai_simpan',{nip:$('pgNip').value,nama:$('pgNama').value,password:$('pgPass').value,nunker:$('pgNunker').value,jabatan:$('pgJabatan').value,email:$('pgEmail').value,hp:$('pgHp').value});
+  try{ await api('pegawai_simpan',{nip:$('pgNip').value,nama:$('pgNama').value,password:$('pgPass').value,nunker:$('pgNunker').value,jabatan:$('pgJabatan').value,email:$('pgEmail').value,hp:$('pgHp').value,nkelamin:$('pgKelamin').value});
     pesan('pesan','Pegawai tersimpan',true); muatPegawai(); muatRingkasan();
   }catch(e){pesan('pesan',e.message,false);}
 }
