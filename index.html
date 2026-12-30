@@ -828,6 +828,24 @@
           <div class="kartu">
             <div class="kartu-head">
               <div>
+                <h3>🔔 Masa Tayang Notifikasi</h3>
+                <p>Notifikasi di aplikasi pegawai otomatis hilang setelah masa ini</p>
+              </div>
+            </div>
+            <label for="notifHari">Tayang selama</label>
+            <select id="notifHari">
+              <option value="1">1 hari</option>
+              <option value="3">3 hari</option>
+              <option value="7" selected>7 hari</option>
+              <option value="30">30 hari</option>
+              <option value="0">Tidak pernah hapus</option>
+            </select>
+            <button class="btn utama" onclick="simpanNotifHari()">Simpan</button>
+          </div>
+
+          <div class="kartu">
+            <div class="kartu-head">
+              <div>
                 <h3>🔐 Ubah Password Admin</h3>
                 <p>Password baru minimal 12 karakter. MFA tetap berlaku.</p>
               </div>
@@ -1101,7 +1119,7 @@ function tab(btn){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-async function muatSemua(){ muatRingkasan(); muatPegawai(); muatPresensi(); muatSurat(); muatLokasi(); muatPengaturan(); muatStatistik(); muatShift(); muatMonitoringPlaceholder(); muatKeamananPlaceholder(); muatPengumuman(); muatLokasiTambahan(); }
+async function muatSemua(){ muatRingkasan(); muatPegawai(); muatPresensi(); muatSurat(); muatLokasi(); muatPengaturan(); muatStatistik(); muatShift(); muatNotifHari(); muatMonitoringPlaceholder(); muatKeamananPlaceholder(); muatPengumuman(); muatLokasiTambahan(); }
 async function muatRingkasan(){
   let d=await api('ringkasan'); if(Array.isArray(d)) d=d[0]||{};
   $('stPegawai').textContent=d.total_pegawai; $('stPresensi').textContent=d.presensi_hari_ini; $('stSurat').textContent=d.surat_menunggu;
@@ -1285,6 +1303,13 @@ async function muatPengaturan(){
   const l=await api('libur');
   daftarLibur.innerHTML=(l.data||[]).map(r=>`<div class="libur-item"><span><b>${esc(r.tanggal)}</b> — ${esc(r.keterangan)}</span><button class="btn merah kecil" onclick="hapusLibur('${esc(r.tanggal)}')">Hapus</button></div>`).join('')||'<p style="color:var(--text-muted);font-size:13px">Belum ada hari libur.</p>';
   rekapBulan.value=new Date().toISOString().slice(0,7);
+}
+async function muatNotifHari(){
+  try{ const d=await api('notif_pengaturan'); if(d&&d.notif_hari!==undefined) $('notifHari').value=String(d.notif_hari); }catch(e){}
+}
+async function simpanNotifHari(){
+  try{ await api('notif_simpan',{notif_hari:$('notifHari').value}); alert('Masa tayang notifikasi tersimpan'); }
+  catch(e){ alert(e.message); }
 }
 async function gantiPasswordAdmin(){
   const lama=$('pwLama').value, baru=$('pwBaru').value, baru2=$('pwBaru2').value;
