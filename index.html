@@ -820,7 +820,8 @@
             <div><label for="pgKelamin">Jenis Kelamin</label><select id="pgKelamin"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>
           </div>
           <div class="baris-aksi">
-            <button class="btn" onclick="simpanPegawai()">Simpan Pegawai</button>
+            <button class="btn" onclick="simpanPegawai()">Simpan Lokal</button>
+            <button class="btn" id="btnSinkronPegawai" onclick="sinkronPegawai()">Sinkron ke Server</button>
             <button class="btn abu" onclick="['pgNip','pgNama','pgPass','pgNunker','pgJabatan','pgEmail','pgHp'].forEach(i=>$(i).value='')">Reset Form</button>
           </div>
         </div>
@@ -1351,7 +1352,11 @@ function renderPegawai(){
     </td></tr>`).join('') : '<tr><td colspan="7" class="empty-state">'+(q?'Tidak ada pegawai cocok dengan pencarian':'Belum ada data pegawai')+'</td></tr>')+'</tbody>';
 }
 function isiPegawai(r){$('pgNip').value=r.nip;$('pgNama').value=r.nama;$('pgNunker').value=r.nunker;$('pgJabatan').value=r.jabatan;$('pgEmail').value=r.email;$('pgHp').value=r.hp;$('pgKelamin').value=r.nkelamin||'Laki-laki';$('pgPass').value='';window.scrollTo({top:0,behavior:'smooth'});}
-async function simpanPegawai(){
+function antreanPegawai(){try{return JSON.parse(localStorage.getItem('ep_antrean_pegawai')||'[]')}catch(e){return[]}}
+function labelSinkron(){var n=antreanPegawai().length;var b=$('btnSinkronPegawai');if(b)b.textContent='Sinkron ke Server'+(n?' ('+n+' menunggu)':'');}
+async function sinkronPegawai(){var q=antreanPegawai();if(!q.length){alert('Tidak ada data lokal menunggu sinkron');return;}var sisa=[];for(var i=0;i<q.length;i++){try{await api('pegawai_simpan',q[i]);}catch(e){sisa.push(q[i]);}}localStorage.setItem('ep_antrean_pegawai',JSON.stringify(sisa));labelSinkron();alert(sisa.length?('Sebagian gagal, '+sisa.length+' masih menunggu'):('Semua '+q.length+' pegawai tersinkron ke server'));if(typeof muatPegawai==='function')muatPegawai();}
+function simpanPegawai(){var d={nip:$('pgNip').value,nama:$('pgNama').value,password:$('pgPass').value,nunker:$('pgNunker').value,jabatan:$('pgJabatan').value,email:$('pgEmail').value,hp:$('pgHp').value,nkelamin:$('pgKelamin').value};if(!d.nip||!d.nama){alert('NIP dan nama wajib diisi');return;}var q=antreanPegawai().filter(function(x){return x.nip!==d.nip});q.push(d);localStorage.setItem('ep_antrean_pegawai',JSON.stringify(q));labelSinkron();['pgNip','pgNama','pgPass','pgEmail','pgHp'].forEach(function(i){$(i).value=''});alert('Tersimpan lokal ('+q.length+' menunggu). Klik Sinkron ke Server untuk mengirim semua.');}
+async function simpanPegawaiLama(){
   try{ await api('pegawai_simpan',{nip:$('pgNip').value,nama:$('pgNama').value,password:$('pgPass').value,nunker:$('pgNunker').value,jabatan:$('pgJabatan').value,email:$('pgEmail').value,hp:$('pgHp').value,nkelamin:$('pgKelamin').value});
     pesan('pesan','Pegawai tersimpan',true); muatPegawai(); muatRingkasan();
   }catch(e){pesan('pesan',e.message,false);}
@@ -1687,5 +1692,5 @@ function tampilPengumuman(d){
 async function muatPengumuman(){ tampilPengumuman(await api('pengumuman')); }
 
 </script>
-</body>
+<script>document.addEventListener("DOMContentLoaded",function(){try{labelSinkron()}catch(e){}});</script></body>
 </html>
