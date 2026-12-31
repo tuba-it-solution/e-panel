@@ -1157,6 +1157,20 @@
             <div id="riwayatPengumuman" class="empty-state">Memuat…</div>
           </div>
         </div>
+        <div class="kartu" style="margin-top:16px">
+          <div class="kartu-head"><div><h3>Poster Pengumuman</h3><p>Poster tampil sekali sebagai popup di aplikasi, lalu tersimpan di ikon lonceng</p></div></div>
+          <img id="posterPreview" style="max-width:220px;border-radius:16px;display:none;margin-bottom:12px">
+          <label>Judul Poster</label>
+          <input id="posterJudul" placeholder="mis. Selamat Tahun Baru 2027">
+          <label>Teks Pendamping</label>
+          <textarea id="posterTeks" placeholder="Tuliskan teks pendamping poster..."></textarea>
+          <label>Gambar Poster</label>
+          <input type="file" id="posterFile" accept="image/*">
+          <label>Tayang Sampai Tanggal</label>
+          <input type="date" id="posterSampai">
+          <label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="posterAktif" style="width:auto"> Poster aktif ditampilkan</label>
+          <button class="btn" onclick="simpanPoster()">Simpan Poster</button>
+        </div>
       </section>
 
     </main>
@@ -1689,7 +1703,28 @@ function tampilPengumuman(d){
   riwayatPengumuman.className='';
   riwayatPengumuman.innerHTML=DATA_PENGUMUMAN.map(r=>`<div class="umum-card"><b>${esc(r.judul)}</b><div class="umum-card-meta">${esc(r.waktu)} • ${esc(r.target)}</div><div class="umum-card-body">${esc(r.isi)}</div><div class="umum-card-actions"><button class="btn abu kecil" onclick="editPengumuman('${esc(r.id)}')">Edit</button><button class="btn merah kecil" onclick="hapusPengumuman('${esc(r.id)}')">Hapus</button></div></div>`).join('')||'<div class="empty-state">Belum ada pengumuman.</div>';
 }
-async function muatPengumuman(){ tampilPengumuman(await api('pengumuman')); }
+async function muatPengumuman(){ tampilPengumuman(await api('pengumuman')); muatPoster(); }
+async function muatPoster(){
+  try{
+    const d=await api('poster_pengaturan'); const p=(d&&d.data)||{};
+    posterJudul.value=p.judul||''; posterTeks.value=p.teks||'';
+    posterSampai.value=p.sampai||''; posterAktif.checked=String(p.aktif)==='1';
+    if(p.url){ posterPreview.src=p.url; posterPreview.style.display='block'; }
+  }catch(e){}
+}
+function simpanPoster(){
+  const kirim=(base64)=>{
+    api('poster_simpan',{judul:posterJudul.value,teks:posterTeks.value,sampai:posterSampai.value,aktif:posterAktif.checked?'1':'0',gambar:base64||''})
+      .then(d=>{ showToast('Poster tersimpan','ok'); muatPoster(); })
+      .catch(e=>showToast('Gagal simpan poster','warn'));
+  };
+  const f=posterFile.files[0];
+  if(!f){ kirim(''); return; }
+  const r=new FileReader();
+  r.onload=()=>kirim(String(r.result).split(',')[1]||'');
+  r.readAsDataURL(f);
+}
+
 
 </script>
 <script>document.addEventListener("DOMContentLoaded",function(){try{labelSinkron()}catch(e){}});</script></body>
