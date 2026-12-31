@@ -995,17 +995,25 @@
           <div class="kartu">
             <div class="kartu-head">
               <div>
-                <h3>Jam Kerja</h3>
-                <p>Atur jadwal masuk, pulang, dan toleransi terlambat</p>
+                <h3>⏰ Aturan Presensi</h3>
+                <p>Masuk sekali (paling pagi), pulang berkali-kali (paling lama)</p>
               </div>
             </div>
-            <label for="jamMasuk">Jam masuk</label>
-            <input id="jamMasuk" type="time" step="1">
-            <label for="jamPulang">Jam pulang</label>
-            <input id="jamPulang" type="time" step="1">
-            <label for="toleransi">Toleransi terlambat (menit)</label>
-            <input id="toleransi" type="number" min="0">
-            <button class="btn utama" onclick="simpanJam()">Simpan Jam Kerja</button>
+            <label for="aturanMulaiMasuk">Presensi masuk dibuka</label>
+            <input id="aturanMulaiMasuk" type="time">
+            <label for="aturanBatasTepatMasuk">Batas tepat waktu masuk (sesudah ini terlambat)</label>
+            <input id="aturanBatasTepatMasuk" type="time">
+            <label for="aturanAkhirMasuk">Presensi masuk ditutup</label>
+            <input id="aturanAkhirMasuk" type="time">
+            <label for="aturanMulaiPulang">Presensi pulang dibuka (sebelum batas tepat = pulang cepat)</label>
+            <input id="aturanMulaiPulang" type="time">
+            <label for="aturanBatasTepatPulang">Batas tepat waktu pulang</label>
+            <input id="aturanBatasTepatPulang" type="time">
+            <label for="aturanAkhirPulang">Presensi pulang ditutup</label>
+            <input id="aturanAkhirPulang" type="time">
+            <label for="aturanJedaPulang">Jeda antar presensi pulang (menit)</label>
+            <input id="aturanJedaPulang" type="number" min="0">
+            <button class="btn utama" onclick="simpanAturan()">Simpan Aturan Presensi</button>
           </div>
 
           <div class="kartu">
@@ -1545,8 +1553,9 @@ async function simpanLokasi(){
 if(sessionStorage.getItem('ep_token')){ TOKEN=sessionStorage.getItem('ep_token'); $('loginWrap').classList.add('sembunyi'); $('app').classList.remove('sembunyi'); muatSemua(); }
 
 async function muatPengaturan(){
-  const j=await api('jam'); const d=Array.isArray(j.data)?j.data[0]:j.data;
-  if(d){jamMasuk.value=(d.masuk||'07:30:00').slice(0,8);jamPulang.value=(d.keluar||'16:00:00').slice(0,8);toleransi.value=d.toleransi||30;}
+  try{ const d=await api('aturan_pengaturan');
+    if(d){aturanMulaiMasuk.value=(d.mulai_masuk||'07:30:00').slice(0,5);aturanBatasTepatMasuk.value=(d.batas_tepat_masuk||'07:45:00').slice(0,5);aturanAkhirMasuk.value=(d.akhir_masuk||'11:00:00').slice(0,5);aturanMulaiPulang.value=(d.mulai_pulang||'11:01:00').slice(0,5);aturanBatasTepatPulang.value=(d.batas_tepat_pulang||'16:00:00').slice(0,5);aturanAkhirPulang.value=(d.akhir_pulang||'18:00:00').slice(0,5);aturanJedaPulang.value=d.jeda_pulang||5;}
+  }catch(e){}
   const l=await api('libur');
   daftarLibur.innerHTML=(l.data||[]).map(r=>`<div class="libur-item"><span><b>${esc(r.tanggal)}</b> — ${esc(r.keterangan)}</span><button class="btn merah kecil" onclick="hapusLibur('${esc(r.tanggal)}')">Hapus</button></div>`).join('')||'<p style="color:var(--text-muted);font-size:13px">Belum ada hari libur.</p>';
   rekapBulan.value=new Date().toISOString().slice(0,7);
@@ -1583,7 +1592,11 @@ async function gantiPasswordAdmin(){
     await showAlert('Password admin berhasil diganti. Login berikutnya pakai password baru + MFA.','ok','Password Diperbarui');
   }catch(e){ showToast(e.message,'err'); }
 }
-async function simpanJam(){await api('jam_simpan',{jam_masuk:jamMasuk.value.length===5?jamMasuk.value+':00':jamMasuk.value,jam_pulang:jamPulang.value.length===5?jamPulang.value+':00':jamPulang.value,toleransi:toleransi.value});pesan('pesan','Jam kerja tersimpan',true);}
+async function simpanAturan(){
+  const j=v=>v.length===5?v+':00':v;
+  try{ await api('aturan_simpan',{mulai_masuk:j(aturanMulaiMasuk.value),batas_tepat_masuk:j(aturanBatasTepatMasuk.value),akhir_masuk:j(aturanAkhirMasuk.value),mulai_pulang:j(aturanMulaiPulang.value),batas_tepat_pulang:j(aturanBatasTepatPulang.value),akhir_pulang:j(aturanAkhirPulang.value),jeda_pulang:aturanJedaPulang.value});
+    showToast('Aturan presensi tersimpan','ok'); }catch(e){ showToast(e.message,'err'); }
+}
 async function tambahLibur(){await api('libur_simpan',{tanggal:liburTanggal.value,keterangan:liburKet.value});muatPengaturan();}
 async function hapusLibur(t){await api('libur_hapus',{tanggal:t});muatPengaturan();}
 async function unduhRekap(){
