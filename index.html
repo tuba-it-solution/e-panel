@@ -1706,7 +1706,7 @@ function tampilPengumuman(d){
 async function muatPengumuman(){ tampilPengumuman(await api('pengumuman')); muatPoster(); }
 async function muatPoster(){
   try{
-    const d=await api('poster_pengaturan'); const p=(d&&d.data)||{};
+    const d=await api('poster_pengaturan'); const p=d||{};
     posterJudul.value=p.judul||''; posterTeks.value=p.teks||'';
     posterSampai.value=p.sampai||''; posterAktif.checked=String(p.aktif)==='1';
     if(p.url){ posterPreview.src=p.url; posterPreview.style.display='block'; }
