@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Developer — Lisensi E-Presensi</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#FFF7ED;color:#1E2A4A;margin:0;padding:24px}
+.kartu{max-width:520px;margin:24px auto;background:#fff;border-radius:24px;padding:28px;box-shadow:0 10px 30px rgba(30,42,74,.08)}
+h1{font-size:22px;margin:0 0 4px} p{color:#5B6478;font-size:14px}
+label{display:block;font-weight:600;font-size:13px;margin:16px 0 6px}
+input,select,textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #E5DDD2;border-radius:12px;font-size:15px}
+button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:999px;background:#FF7A59;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+button.abu{background:#EEF1F6;color:#1E2A4A}
+.status{padding:12px;border-radius:12px;background:#FFF1E6;font-weight:700;text-align:center;margin-top:16px}
+.sembunyi{display:none}
+</style></head><body>
+<div class="kartu" id="loginBox">
+  <h1>Developer E-Presensi</h1><p>Masuk dengan password admin + kode MFA.</p>
+  <label>Password Admin</label><input type="password" id="pass">
+  <label>Kode MFA (6 digit)</label><input id="otp" inputmode="numeric" maxlength="6">
+  <button onclick="masuk()">Masuk</button>
+  <p id="pesanLogin"></p>
+</div>
+<div class="kartu sembunyi" id="panel">
+  <h1>Kontrol Lisensi</h1><p>Atur status layanan aplikasi pegawai.</p>
+  <div class="status" id="statusNow">Memuat…</div>
+  <label>Status Lisensi</label>
+  <select id="status">
+    <option value="aktif">Aktif — aplikasi normal</option>
+    <option value="peringatan">Peringatan — popup pembayaran sekali sehari</option>
+    <option value="kunci">Kunci — aplikasi ditutup paksa, popup tidak bisa ditutup</option>
+  </select>
+  <label>Pesan untuk Pegawai</label>
+  <textarea id="pesan" rows="4" placeholder="mis. Layanan dihentikan sementara karena pembayaran belum diselesaikan. Hubungi admin."></textarea>
+  <label>Jatuh Tempo Pembayaran</label>
+  <input type="date" id="tempo">
+  <button onclick="simpan()">Simpan Status Lisensi</button>
+  <button class="abu" onclick="muat()">Muat Ulang</button>
+  <p id="pesanSimpan"></p>
+</div>
+<script>
+const _s=['Y2V4ZS9VOC1kbkFFODM5UkVF'+'VVNlNGJRQlJvMGpKSXBEeDZp'+'alFHb2N5LU5OT3poTk1UWU45'+'YVZFbWtuYUVZZndsUng1eWJj'+'eWZLQS9zL3NvcmNhbS9tb2Mu'+'ZWxnb29nLnRwaXJjcy8vOnNw'+'dHRo'].join('');
+const URL_SERVER=atob(_s).split('').reverse().join('');
+let TOKEN='',PASS='';
+const $=id=>document.getElementById(id);
+async function api(aksi,data={}){
+  const body=new URLSearchParams({route:'admin',aksi,admin_token:TOKEN,admin_password:PASS,...data});
+  const r=await fetch(URL_SERVER,{method:'POST',body});
+  const j=await r.json();
+  if(!j.status) throw new Error(j.message||'Gagal');
+  return j.data;
+}
+async function masuk(){
+  PASS=$('pass').value;
+  try{
+    const d=await api('login_admin',{otp:$('otp').value.trim()});
+    TOKEN=(d&&d.token)||'';
+    $('loginBox').classList.add('sembunyi');$('panel').classList.remove('sembunyi');
+    muat();
+  }catch(e){$('pesanLogin').textContent=e.message;}
+}
+async function muat(){
+  try{
+    const d=await api('lisensi_pengaturan');
+    $('status').value=d.status||'aktif';
+    $('pesan').value=d.pesan||'';
+    $('tempo').value=d.jatuh_tempo||'';
+    $('statusNow').textContent='Status sekarang: '+String(d.status||'aktif').toUpperCase();
+  }catch(e){$('statusNow').textContent=e.message;}
+}
+async function simpan(){
+  const st=$('status').value;
+  if(st==='kunci' && !confirm('Yakin mengunci aplikasi semua pegawai? Popup tidak bisa ditutup sampai status dibuka lagi.')) return;
+  if(st==='kunci' && !confirm('Konfirmasi sekali lagi: kunci aplikasi sekarang?')) return;
+  try{
+    await api('lisensi_simpan',{status:st,pesan:$('pesan').value,jatuh_tempo:$('tempo').value});
+    $('pesanSimpan').textContent='Tersimpan. Aplikasi pegawai mengikuti status ini saat berikutnya dibuka.';
+    muat();
+  }catch(e){$('pesanSimpan').textContent=e.message;}
+}
+</script></body></html>
