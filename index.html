@@ -993,6 +993,17 @@
 
 
           <div class="kartu">
+            <div class="kartu-head"><div><h3>🏫 Jenis Instansi</h3><p>Karakter Halo di aplikasi pegawai menyesuaikan seragam instansi</p></div></div>
+            <label for="jenisInstansi">Jenis instansi</label>
+            <select id="jenisInstansi">
+              <option value="korpri">ASN / Korpri</option>
+              <option value="pgri">Sekolah / PGRI</option>
+              <option value="formal">Swasta / Kemeja Formal</option>
+            </select>
+            <button class="btn utama" onclick="simpanInstansi()">Simpan Jenis Instansi</button>
+          </div>
+
+          <div class="kartu">
             <div class="kartu-head">
               <div>
                 <h3>⏰ Aturan Presensi</h3>
@@ -1552,7 +1563,9 @@ async function simpanLokasi(){
 }
 if(sessionStorage.getItem('ep_token')){ TOKEN=sessionStorage.getItem('ep_token'); $('loginWrap').classList.add('sembunyi'); $('app').classList.remove('sembunyi'); muatSemua(); }
 
-async function muatPengaturan(){
+async function muatInstansi(){ try{ const d=await api('instansi_pengaturan'); if(d&&d.jenis) $('jenisInstansi').value=d.jenis; }catch(e){} }
+async function simpanInstansi(){ try{ await api('instansi_simpan',{jenis:$('jenisInstansi').value}); showToast('Jenis instansi tersimpan','ok'); }catch(e){ showToast(e.message,'err'); } }
+async function muatPengaturan(){ muatInstansi();
   try{ const d=await api('aturan_pengaturan');
     if(d){aturanMulaiMasuk.value=(d.mulai_masuk||'07:30:00').slice(0,5);aturanBatasTepatMasuk.value=(d.batas_tepat_masuk||'07:45:00').slice(0,5);aturanAkhirMasuk.value=(d.akhir_masuk||'11:00:00').slice(0,5);aturanMulaiPulang.value=(d.mulai_pulang||'11:01:00').slice(0,5);aturanBatasTepatPulang.value=(d.batas_tepat_pulang||'16:00:00').slice(0,5);aturanAkhirPulang.value=(d.akhir_pulang||'18:00:00').slice(0,5);aturanJedaPulang.value=d.jeda_pulang||5;}
   }catch(e){}
